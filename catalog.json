@@ -18,15 +18,15 @@
       "api": 1,
       "id": "sword",
       "name": "逸剑风云决",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "description": "自动读档、四种路线、DLC 时机与错过提醒、人物定位、宝箱与奇珍图鉴",
       "extension": ".sav",
       "steam": "1876890",
       "process": "JH-Win64-Shipping.exe",
       "hint": "请在游戏里保存一次，或选择以数字命名的 .sav 存档。",
-      "size": 105827,
-      "sha256": "2ca80930957039e8cd1fa240cfbe78d815bd78045146b1a6e1cf15685ae46b6f"
+      "size": 105874,
+      "sha256": "7f97033742a8478c00b37ac15873f0568c2a485c8b761d1ad8b032336431d949"
     }
   ],
-  "signature": "MOc7hCRguVGkMW/9qiAz6H2lLXHTRCmYb19a8kXPZQN/EnT02lb5R74pNH+lCJZN+OcuUCM8pZ846eJshAm/AA=="
+  "signature": "5iNOifpglWmmgW565nL0GRM5VrRwRIm5482wKIbp2VmUeVkxQAqJjr3t2t4LdIfvye3xPEKGHW8+p5gUr/3kAQ=="
 }

@@ -18,6 +18,6 @@ function display(games){
     list.append(block);
   }
 }
-if(location.protocol==='file:') display([{name:'逸剑风云决',version:'1.1.0',description:'DLC 时机、任务、路线、人物与宝箱图鉴'},{name:'神界：原罪 2',version:'0.1.0',description:'剧情存档、区域与队伍信息'}]);
+if(location.protocol==='file:') display([{name:'逸剑风云决',version:'1.1.1',description:'DLC 时机、任务、路线、人物与宝箱图鉴'},{name:'神界：原罪 2',version:'0.1.0',description:'剧情存档、区域与队伍信息'}]);
 else fetch('catalog.json').then(r=>r.json()).then(data=>display(data.games));
 </script></body></html>
