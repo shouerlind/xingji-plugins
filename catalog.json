@@ -1,0 +1,32 @@
+{
+  "format": 1,
+  "games": [
+    {
+      "api": 1,
+      "id": "dos2",
+      "name": "神界：原罪 2",
+      "version": "0.1.0",
+      "description": "终极版剧情存档、区域与队伍信息、部分任务建议",
+      "extension": ".lsv",
+      "steam": "435150",
+      "process": "EoCApp.exe",
+      "hint": "请在剧情模式中按 F5 快速保存，或从 Story 目录选择 .lsv 存档。",
+      "size": 6753,
+      "sha256": "51f40c3d488600a25c2cd4d7c12cd8e1bbced140fc885bf5d812961690641aaf"
+    },
+    {
+      "api": 1,
+      "id": "sword",
+      "name": "逸剑风云决",
+      "version": "1.0.0",
+      "description": "自动读档、四种路线、任务关联、人物定位、宝箱与奇珍图鉴",
+      "extension": ".sav",
+      "steam": "1876890",
+      "process": "JH-Win64-Shipping.exe",
+      "hint": "请在游戏里保存一次，或选择以数字命名的 .sav 存档。",
+      "size": 103633,
+      "sha256": "bc018454eb1d49605821cfa4c29388090e84833fed1e790eb0ac85f1c9e7a665"
+    }
+  ],
+  "signature": "SqOUB4gq6s34Xm4382DCMV3UwBxzH8EoC0/x+fJivsThYxVpSOBIt71Y/6MjFzzM6RTigSdpB8FmCsQSpKC+CQ=="
+}

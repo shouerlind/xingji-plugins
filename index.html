@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>行迹 · 游戏插件中心</title>
+<style>body{max-width:760px;margin:9vh auto;padding:24px;background:#101321;color:#f5f2ff;font:16px/1.8 'Microsoft YaHei',sans-serif}a{color:#72e7c4}article{padding:18px 24px;border:1px solid #394363;margin:16px 0;border-radius:14px;background:#1b1c30}h2{font-size:18px;color:#ceb7ff;margin:0}small{float:right;color:#a7b0ce}</style></head>
+<body><h1>行迹 · 游戏插件中心</h1><p>打开行迹，点击「插件中心」，选择游戏并安装。以后可以直接在顶部切换游戏。</p>
+<div id="list"></div><a href="https://github.com/shouerlind/xingji-plugins/releases/latest">在 GitHub 查看发布文件 ↗</a>
+<script>
+function display(games){
+  const list=document.getElementById('list');
+  list.replaceChildren();
+  for(const game of games){
+    const block=document.createElement('article');
+    const title=document.createElement('h2');
+    const version=document.createElement('small');
+    title.textContent=game.name;
+    version.textContent='v'+game.version;
+    block.append(version,title,game.description);
+    list.append(block);
+  }
+}
+if(location.protocol==='file:') display([{name:'逸剑风云决',version:'1.0.0',description:'任务、路线、人物与宝箱图鉴'},{name:'神界：原罪 2',version:'0.1.0',description:'剧情存档、区域与队伍信息'}]);
+else fetch('catalog.json').then(r=>r.json()).then(data=>display(data.games));
+</script></body></html>
