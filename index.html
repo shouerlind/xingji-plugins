@@ -1,23 +1,277 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="下载行迹 Windows 版，在插件中心选择游戏，跟随本机存档获取当前进度的攻略。">
 <title>行迹 · 游戏插件中心</title>
-<style>body{max-width:760px;margin:9vh auto;padding:24px;background:#101321;color:#f5f2ff;font:16px/1.8 'Microsoft YaHei',sans-serif}a{color:#72e7c4}article{padding:18px 24px;border:1px solid #394363;margin:16px 0;border-radius:14px;background:#1b1c30}h2{font-size:18px;color:#ceb7ff;margin:0}small{float:right;color:#a7b0ce}</style></head>
-<body><h1>行迹 · 游戏插件中心</h1><p>打开行迹，点击「插件中心」，选择游戏并安装。以后可以直接在顶部切换游戏。</p>
-<div id="list"></div><a href="https://github.com/shouerlind/xingji-plugins/releases/latest">在 GitHub 查看发布文件 ↗</a>
+<style>
+:root{color-scheme:dark;--line:#30354d;--text:#f4f3fd;--muted:#bbc2db;--accent:#60e3bd}
+*{box-sizing:border-box}
+body{margin:auto;width:min(1060px,92%);min-height:100vh;background:radial-gradient(ellipse at top,#222044,transparent 68%),#0d101a;color:var(--text);font:16px/1.65 Inter,'Microsoft YaHei UI','Microsoft YaHei',sans-serif}
+header,nav,.brand,.heading,.download,article,footer{display:flex;align-items:center;gap:14px}
+header,footer{justify-content:space-between;padding:24px 0}
+.brand{font-weight:800;font-size:23px;letter-spacing:2px}
+canvas{image-rendering:pixelated;flex:none}
+.brand canvas{width:38px}
+nav,footer{font-size:14px;gap:24px}
+a{color:var(--muted);text-decoration:none}
+a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid #ffcb78;outline-offset:4px}
+.hero{isolation:isolate;position:relative;padding:clamp(24px,4vw,48px);overflow:hidden;border-radius:16px;background:#171b29}
+#land,.hero:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1;object-fit:cover;object-position:72% center}
+.hero:after{content:'';background:linear-gradient(90deg,#101326fb,#151631dc 27%,transparent 55%)}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(32px,4vw,46px);line-height:1.35;letter-spacing:2px}
+.hero p{margin:10px 0 24px;color:#e4dffb}
+.download,button{background:var(--accent);color:#0c252a;font-weight:700;border-radius:9px;padding:11px 19px;width:fit-content}
+.download:hover,button:hover{background:#8cf8d5;color:#0c252a;text-decoration:none}
+.download small{font-size:13px;font-weight:500}
+.download:before{content:'↓';font:700 22px/1 sans-serif;border-bottom:2px solid;align-self:center}
+h2{margin:36px 0 8px;font-size:23px}
+p{color:var(--muted)}
+#list{margin:20px 0 36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+article{padding:24px;background:#171b29;border:1px solid var(--line);border-radius:12px;gap:22px;align-items:flex-start;overflow-wrap:anywhere}
+article canvas{width:40px;margin-top:5px}
+.heading{flex-wrap:wrap;gap:4px 14px}
+h3{font-size:19px}
+.version{font:14px 'IBM Plex Mono',monospace;color:#ceb7ff}
+article p{margin-top:6px;font-size:15px}
+button{cursor:pointer;font:inherit;border:0;padding:7px 16px;margin-top:12px}
+footer{border-top:1px solid var(--line);flex-wrap:wrap;gap:12px}
+@media(max-width:800px){
+  .hero{padding:24px 24px clamp(124px,28vw,184px)}
+  #land{height:clamp(155px,36vw,230px);top:auto;object-position:79% center}
+  .hero:after{background:linear-gradient(#171b29 0%,transparent 100%);height:clamp(48px,13vw,96px);top:auto;bottom:clamp(107px,23vw,134px)}
+  .hero p{margin-bottom:18px}
+}
+@media(max-width:540px){
+  header{padding:17px 0}
+  nav,.brand{gap:10px}
+  nav,footer{font-size:13px}
+  .brand{font-size:20px}
+  .brand canvas{width:31px}
+  .hero{padding:20px 18px 132px}
+  .hero p,section>p{font-size:15px}
+  .download{padding:10px 14px;gap:10px}
+  h2{margin-top:24px;font-size:20px}
+  article{padding:18px;gap:16px}
+  article canvas{width:32px}
+  #list{margin:16px 0 20px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><canvas data-art="pad" aria-hidden="true"></canvas>行迹</div>
+  <nav aria-label="GitHub 仓库">
+    <a href="https://github.com/shouerlind/xingji">主程序仓库 ↗</a>
+    <a href="https://github.com/shouerlind/xingji-plugins">插件仓库 ↗</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <canvas id="land" width="600" height="104" aria-hidden="true"></canvas>
+    <h1>游戏插件中心</h1>
+    <p>行迹根据你的最新存档，提示下一步去哪、做什么。</p>
+    <a class="download" href="https://github.com/shouerlind/xingji/releases/latest/download/Xingji-Windows-x64.zip">下载行迹 <small>Windows x64 · ZIP</small></a>
+  </div>
+  <section aria-labelledby="supported">
+    <h2 id="supported">支持的游戏</h2>
+    <p>完整解压后打开「行迹.exe」，在「插件中心」选择游戏并点击「安装」。行迹会自动查找本机存档。</p>
+    <div id="list" aria-live="polite"><noscript>请启用 JavaScript 查看插件列表，或直接在行迹中打开「插件中心」。</noscript></div>
+  </section>
+</main>
+<footer>
+  <a href="https://github.com/shouerlind/xingji/releases/latest">行迹发布说明 ↗</a>
+  <a href="https://github.com/shouerlind/xingji-plugins/releases/latest">查看插件发布文件 ↗</a>
+</footer>
 <script>
-function display(games){
-  const list=document.getElementById('list');
-  list.replaceChildren();
-  for(const game of games){
-    const block=document.createElement('article');
-    const title=document.createElement('h2');
-    const version=document.createElement('small');
-    title.textContent=game.name;
-    version.textContent='v'+game.version;
-    block.append(version,title,game.description);
-    list.append(block);
+// A low-resolution landscape and game sprites, drawn at integer pixel boundaries.
+function landscape() {
+  const canvas = document.getElementById('land');
+  const ctx = canvas.getContext('2d');
+  let seed = 13819;
+  function rand(n) {
+    seed = (seed * 16807) % 2147483647;
+    return Math.floor(n * seed / 2147483647);
+  }
+  function box(x,y,w,h,color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(Math.floor(x),Math.floor(y),Math.ceil(w),Math.ceil(h));
+  }
+  function disk(x,y,r,color) {
+    for(let i=-r;i<=r;i++) {
+      const width = Math.round(Math.sqrt(r*r-i*i));
+      box(x-width,y+i,width*2+1,1,color);
+    }
+  }
+  const sky=ctx.createLinearGradient(0,0,0,83);
+  ['#202856','#49428c','#9865b1','#ec849b','#ffb282','#ffe0a6'].forEach((c,i)=>sky.addColorStop(i/5,c));
+  box(0,0,600,104,sky);
+  for(let i=0;i<125;i++) {
+    const x=rand(600), y=rand(39);
+    box(x,y,1,1,'#fff5d99e');
+    if(i%16===0){box(x-1,y,3,1,'#ffe0bc');box(x,y-2,1,5,'#ffe0bc');}
+  }
+  disk(409,49,35,'#ffb88136');
+  disk(409,49,28,'#ffca8f45');
+  disk(409,49,21,'#ffe4ac');
+  disk(409,49,19,'#fff1c2');
+  function cloud(x,y,size) {
+    for(let i=0;i<size;i++) {
+      const radius=rand(8)+2;
+      const a=x+rand(53);
+      box(a-radius,y-rand(5),radius*4,2,'#e495ba60');
+      box(a-radius,y+1,radius*4,1,'#ffc1988a');
+    }
+    box(x-11,y+2,68,1,'#ffd7b08a');
+  }
+  cloud(236,35,11); cloud(330,47,8); cloud(438,26,12);cloud(486,40,10);cloud(460,54,5);cloud(353,22,4);
+  function range(base,height,frequency,color,light) {
+    let drift=0,prev=base;
+    for(let x=0;x<600;x++) {
+      drift = drift*.89 + (rand(5)-2)*.53;
+      const top=base+Math.sin(x*frequency)*height+Math.sin(x*.138+height)*2+Math.sin(x*.035+base)*5+drift;
+      box(x,top,1,105-top,color);
+      if((x<409)===(prev<top)) box(x,top,1,1+rand(4),light);
+      prev=top;
+    }
+  }
+  range(66,9,.054,'#aa6894','#ee9c9c');
+  range(72,6,.061,'#6e538e','#c07fa1');
+  range(81,9,.047,'#453e78','#96629d');
+  box(0,80,600,24,'#695994');
+  for(let i=0;i<420;i++) {
+    const x=rand(600), y=80+rand(25);
+    const lit=Math.abs(x-407)<rand(12)+(y-80)*.94;
+    box(x,y,rand(13)+1,1,lit?'#ffc599':i%2?'#a274ab':'#493f7e');
+  }
+  function pine(x,y,h,shade,edge) {
+    box(x,y-h,1,h,shade);
+    for(let a=2;a<h-1;a++) {
+      const w=Math.floor(a*.21+(a%5)*.6);
+      box(x-w,y-h+a,2*w+1,1,shade);
+      box(x-w,y-h+a,rand(3),1,edge);
+    }
+  }
+  const ink='#11172f';
+  for(let x=465;x<600;x++) {
+    const top=Math.floor(76+Math.sin(x/13)*4+(x<497?(497-x)*.55:0)+rand(2));
+    box(x,top,1,104-top,'#292552');
+    box(x,top,1,rand(4)+1,'#57417b');
+    if(rand(7)===1) pine(x,top,rand(14)+5,'#28244d','#63477c');
+  }
+  function tower(x,y,w,h) {
+    box(x-w,y-h,w*2,h,'#34274e');
+    box(x-w,y-h,2,h,'#885075');
+    for(let a=0;a<h-3;a+=6) {
+      for(let b=-w+2;b<w-1;b+=4) box(x+b,y-h+2+a,1,3,rand(4)?'#ffbe76':'#6b4068');
+    }
+    for(let i=0;i<=w+2;i++) {
+      const z=Math.floor(i*1.55);
+      box(x-i,y-h-z/2+(i-w)*2,2*i+1,2,'#231d42');
+      box(x-i,y-h-z/2+(i-w)*2,1,1,'#eb9976');
+    }
+    box(x,y-h-w*2-5,1,6,'#2a2247');
+    box(x+1,y-h-w*2-5,6,2,'#df597c');
+  }
+  box(486,61,66,14,'#33244e');
+  tower(518,65,10,24);tower(530,71,7,19);tower(505,68,6,13);tower(493,74,5,9);tower(545,72,6,16);
+  for(let x=0;x<382;x++) {
+    const y=75+Math.sin(x*.05)*5 + (x>359?(x-359)*.55:0)+rand(2);
+    box(x,y,1,104-y,ink);box(x,y,1,rand(3)+1,'#686093');
+    if(x>308 && x<359) box(x,74,1,18,ink);
+    if(x%5===0 && x<300)pine(x,y,rand(45)+12,ink,'#302953');
+  }
+  for(let x=560;x<608;x+=5)pine(x,102,rand(35)+x-548,ink,'#392c58');
+  for(let x=520;x<600;x+=4)pine(x,111,rand(12)+(x-510)*.25,ink,'#251e41');
+  // Travelling adventurer on the ridge, cape and backpack lit by the sunset.
+  const hero=['         cccc','       ccbbbhc','      cbbbbbbh','      cbdddddh','      cbdddddh','      ccddddd','   ggggrrrrrr',' gg  grrrbbaa','g    grbbsbaa','    grrbbsbaa','   grrrbbsbaa','  grrrrbbbbbba',' grrrrbbbbbbba','grrrrrbbbbbbbba','rrrgr bbb bbb','rgg  bbb   bba','    bbb    bba','    bbbb   bbbb'];
+  sprite(ctx,hero,324,55,{a:'#f6b781',b:'#171832',c:'#373456',d:'#111328',g:'#853955',h:'#fea789',r:'#f0576d',s:'#58436b'});
+  box(341,59,1,15,'#131632');box(340,58,3,3,'#fad29c');
+  for(const [x,y] of [[377,29],[387,24],[381,32],[451,45]]) {
+    box(x,y,2,1,'#52355e');box(x+2,y+1,1,1,'#52355e');box(x+3,y,2,1,'#52355e');
   }
 }
-if(location.protocol==='file:') display([{name:'逸剑风云决',version:'1.1.1',description:'DLC 时机、任务、路线、人物与宝箱图鉴'},{name:'神界：原罪 2',version:'0.1.0',description:'剧情存档、区域与队伍信息'}]);
-else fetch('catalog.json').then(r=>r.json()).then(data=>display(data.games));
-</script></body></html>
+function sprite(ctx,lines,x,y,palette) {
+  lines.forEach((line,i)=>Array.from(line).forEach((pixel,j)=>{
+    if(palette[pixel]) {
+      ctx.fillStyle=palette[pixel];
+      ctx.fillRect(x+j,y+i,1,1);
+    }
+  }));
+}
+const sprites={
+  pad:['   www      www','  wwppwwwwwwppww',' wwppppppppppppw',' wppwpppppppgppw',' pppwpppppprppgp',' pwwwwwpppppyppp',' pppwppppppppppp',' ppbwppbbbbppbpp',' ppbbb      bbbp',' pbbb        bbb'],
+  compass:['     yy','   yywwyy','  ybbbbbby',' ybbbbbrwby',' ybbbbrrbby','ywbbyrrbbbyw','yybbwwbbbbyy',' ybwwbbbbby',' ywwbbbbbbby','  ybbbbbby','   yywwyy','     yy'],
+  sword:['          ww','         waw','        waw','       waw','      waw','     waw',' y  waw','  yyaw','   yy','  oy y',' yo','oo'],
+};
+function paint(canvas,name) {
+  const lines=sprites[name];
+  canvas.width=Math.max(...lines.map(line=>line.length));
+  canvas.height=lines.length;
+  sprite(canvas.getContext('2d'),lines,0,0,{w:'#f4efff',p:'#b59aff',b:'#7256bf',r:'#ef706a',o:'#b16b38',y:'#ffcd6e',a:'#91ffe9',g:'#54f4bf',c:'#27bbbf',d:'#4d2c42'});
+  canvas.setAttribute('aria-hidden','true');
+}
+landscape();
+document.querySelectorAll('canvas[data-art]').forEach(el=>paint(el,el.dataset.art));
+</script>
+<script>
+const list = document.getElementById('list');
+function gameCard(game) {
+  const block = document.createElement('article');
+  const icon = document.createElement('canvas');
+  const details = document.createElement('div');
+  const heading = document.createElement('div');
+  const title = document.createElement('h3');
+  const version = document.createElement('span');
+  const description = document.createElement('p');
+  paint(icon, game.id === 'sword' ? 'sword' : 'compass');
+  heading.className = 'heading';
+  title.textContent = game.name;
+  version.className = 'version';
+  version.textContent = 'v' + game.version;
+  description.textContent = game.description;
+  heading.append(title, version);
+  details.append(heading, description);
+  block.append(icon, details);
+  return block;
+}
+
+async function loadCatalog() {
+  list.textContent = '正在加载插件列表…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 8000);
+  try {
+    const response = await fetch('catalog.json', {cache:'no-cache', signal:controller.signal});
+    if (!response.ok) throw new Error('无法访问插件目录');
+    const {games} = await response.json();
+    if (!Array.isArray(games)) throw new Error('插件目录格式错误');
+    list.replaceChildren(...games.map(gameCard));
+    if (!games.length) list.textContent = '暂无可用插件。';
+  } catch {
+    const message = document.createElement('div');
+    const retry = document.createElement('button');
+    message.textContent = '插件列表加载失败，请检查网络后重试。';
+    retry.textContent = '重新加载';
+    retry.addEventListener('click', loadCatalog);
+    message.append(document.createElement('br'), retry);
+    list.replaceChildren(message);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+if (location.protocol === 'file:') {
+  const preview = [
+  {"id":"dos2","name":"神界：原罪 2","description":"终极版剧情存档、区域与队伍信息、部分任务建议","version":"0.1.0"},
+  {"id":"sword","name":"逸剑风云决","description":"自动读档、四种路线、DLC 时机与错过提醒、人物定位、宝箱与奇珍图鉴","version":"1.1.1"}
+  ];
+  list.replaceChildren(...preview.map(gameCard));
+} else {
+  loadCatalog();
+}
+</script>
+</body>
+</html>
