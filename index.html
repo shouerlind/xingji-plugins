@@ -73,12 +73,12 @@ footer{border-top:1px solid var(--line);flex-wrap:wrap;gap:12px}
   <div class="hero">
     <canvas id="land" width="600" height="104" aria-hidden="true"></canvas>
     <h1>游戏插件中心</h1>
-    <p>行迹根据你的最新存档，提示下一步去哪、做什么。</p>
+    <p>随时查游戏百科，打开悬浮窗后根据最新存档查看下一步建议。</p>
     <a class="download" href="https://github.com/shouerlind/xingji/releases/latest/download/Xingji-Windows-x64.zip">下载行迹 <small>Windows x64 · ZIP</small></a>
   </div>
   <section aria-labelledby="supported">
     <h2 id="supported">支持的游戏</h2>
-    <p>完整解压后打开「行迹.exe」，在「插件中心」选择游戏并点击「安装」。行迹会自动查找本机存档。</p>
+    <p>完整解压后打开「行迹.exe」，在「插件中心」选择游戏并点击「安装」。已有插件可点击「检查更新」。</p>
     <div id="list" aria-live="polite"><noscript>请启用 JavaScript 查看插件列表，或直接在行迹中打开「插件中心」。</noscript></div>
   </section>
 </main>
@@ -265,8 +265,8 @@ async function loadCatalog() {
 
 if (location.protocol === 'file:') {
   const preview = [
-  {"id":"dos2","name":"神界：原罪 2","description":"终极版剧情存档、区域与队伍信息、部分任务建议","version":"0.1.0"},
-  {"id":"sword","name":"逸剑风云决","description":"自动读档、四种路线、DLC 时机与错过提醒、人物定位、宝箱与奇珍图鉴","version":"1.1.1"}
+  {"id":"dos2","name":"神界：原罪 2","description":"区域和任务百科、终极版剧情存档、队伍信息与部分任务提示","version":"0.2.0"},
+  {"id":"sword","name":"逸剑风云决","description":"免读档查询任务、人物、宝箱与奇珍，读档后提供四种路线、DLC 时机与错过提醒","version":"1.2.0"}
   ];
   list.replaceChildren(...preview.map(gameCard));
 } else {
